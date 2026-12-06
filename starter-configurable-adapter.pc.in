@@ -1,0 +1,13 @@
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: @PACKAGE_NAME@
+Description: STARTER Configurable Adapter library (out-of-tree plugin API)
+Version: @PACKAGE_VERSION@
+# Public headers need GLib/GObject and libxml. Product plugins are separate
+# packages; they PKG_CHECK_MODULES this module (plus their own soup/json/…).
+Requires.private: glib-2.0 gobject-2.0 gio-2.0 gmodule-2.0 libxml-2.0
+Cflags: -I${includedir}
+Libs: -L${libdir} -lstarter-configurable-adapter

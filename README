@@ -1,0 +1,126 @@
+STARTER Configurable Adapter
+============================
+
+1. OVERVIEW
+===========
+
+starter-configurable-adapter (STCA) is for the cases where
+starter-configurable-service (STCS) is not enough: a complex external
+source (cloud API, fieldbus, proprietary protocol) needs dedicated code
+that does not fit the STCS XML pipeline.
+
+This package is the adapter **core** only:
+
+* `starter-configurable-adapter` — peer D-Bus TCP (`org.starter.Adapter`)
+  plus optional HTTP/JSON for debugging
+* `libstarter-configurable-adapter` — LGPL plugin API (pkg-config module
+  `starter-configurable-adapter`)
+* in-tree `dummy` example plugin + `examples/dummy/`
+
+Product plugins (Ariston, Tuya cloud, parameters, …) live in **separate
+repositories / packages**. They depend on an installed
+`starter-configurable-adapter.pc` (or `--with-stca=DIR` against a local
+build). This tree does **not** depend on `starter-core`.
+
+STCA loads exactly one plugin, keeps a numeric snapshot, and exposes it
+to STCS via `adapter-transport` + `json-reader` / writers.
+
+Read path:
+
+  plugin → data-ready → adapter store → D-Bus DataChanged / GetData
+  → STCS adapter-transport + json-reader → starter STInput
+
+Write path:
+
+  starter STOutput → STCS json-writer + adapter-transport → SetData
+  → stca_plugin_write_value(s) → external source
+
+For the technical manual:
+
+    $ make -C doc info   # Info
+    $ make doc           # PDF (needs TeX)
+
+2. PREREQUISITES
+================
+
+Library / plugin API (always):
+
+* GLib 2.0 / GObject / GIO / GModule (libglib2.0-dev)
+* libxml2 (libxml2-dev)
+
+Daemon extras (optional HTTP/JSON front door):
+
+* json-glib (libjson-glib-dev)
+* libsoup 3.x or 2.4 >= 2.58 (libsoup-3.0-dev or libsoup2.4-dev)
+
+Build tooling:
+
+* Autotools (autoconf, automake, libtool, pkg-config)
+* Texinfo (makeinfo) — required by configure; also used to build the manual
+* For `make pdf`: TeX Live (`texlive-base`; add `texlive-fonts-recommended`
+  if you need Euro/extra fonts)
+
+On Debian/Ubuntu (example):
+
+    sudo apt install build-essential autoconf automake libtool pkg-config \
+      libglib2.0-dev libxml2-dev libjson-glib-dev \
+      libsoup-3.0-dev texinfo
+
+Out-of-tree plugins bring their own deps (e.g. libsoup, sqlite) in addition
+to `pkg-config starter-configurable-adapter`.
+
+3. BUILDING FROM SOURCE
+=======================
+
+From a release tarball, configure and build directly. To regenerate the
+Autotools build files when needed:
+
+    $ autoreconf -i          # optional: regenerate Autotools files
+    $ ./configure
+    $ make
+    $ make check             # optional: unit tests
+    $ sudo make install
+
+Do not use a project-specific autogen script; autoreconf picks the host
+autoconf/automake/libtool versions correctly.
+
+Documentation (Info):
+
+    $ make -C doc
+
+4. RUNNING
+==========
+
+    $ starter-configurable-adapter --config /path/to/adapter.stca.xml
+    $ starter-configurable-adapter --version
+    $ starter-configurable-adapter --help
+
+Default plugin directory is $(libdir)/starter/configurable-adapter/plugins
+(override with --plugin-dir or STCA_PLUGIN_PATH).
+
+See examples/dummy/ for a temporary plugin that exercises the D-Bus API.
+Product plugins install into the same directory from their own packages.
+Optional HTTP: `--enable-http --http-port=N` or XML enable-http /
+http-listen-port. Details are in the Texinfo manual.
+
+5. CHANGE HISTORY
+=================
+
+User-visible changes are summarized in the NEWS file. The ChangeLog
+file records a chronological list of significant changes.
+
+6. LICENSE
+==========
+
+This project uses a dual-licensing strategy:
+* The adapter executable, in-tree dummy plugin, and examples are
+  distributed under the GNU General Public License (GPL) version 3 or
+  later. See the 'COPYING' file for details.
+* The libstarter-configurable-adapter library and public headers are
+  distributed under the GNU Lesser General Public License (LGPL)
+  version 3 or later. See the 'COPYING.LESSER' file for details.
+
+7. AUTHORS
+==========
+
+See the AUTHORS file for a complete list of contributors.

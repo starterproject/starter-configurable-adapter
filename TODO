@@ -1,0 +1,18 @@
+# TODO — known issues / follow-ups
+
+Snapshot after GNU packaging / unit+integration tests (2026-11-15).
+
+## High priority
+
+- [ ] Optional gettext / Italian catalog (parity with debugger when needed).
+- [ ] Man page (Info is primary; man optional).
+
+## Medium priority
+
+- [ ] Soft shutdown: signal → plugin stop → drain D-Bus/HTTP.
+- [ ] Document adapter-transport + STCA end-to-end example beside dummy.
+
+## Low / optional
+
+- [ ] `@dircategory` / `@direntry` polish for Info install.
+- [ ] THANKS file if external contributors appear.
